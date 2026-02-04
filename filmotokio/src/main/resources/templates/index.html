@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head}"></head>
+<body>
+<nav th:replace="~{fragments/header :: header}"></nav>
+
+<main class="container my-5">
+    <div class="jumbotron bg-light p-5 rounded">
+        <h1 class="display-4">Bem-vindo ao FilmoTokio!</h1>
+        <p class="lead">O seu portal de cinema favorito. Descubra, avalie e critique os melhores filmes.</p>
+        <hr class="my-4">
+
+        <!-- Mensagens de sucesso/erro -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Botões para não autenticados -->
+        <div sec:authorize="!isAuthenticated()">
+            <a class="btn btn-primary btn-lg me-2" href="/user/registro" role="button">
+                <i class="bi bi-person-plus"></i> Registo
+            </a>
+            <a class="btn btn-success btn-lg" href="/login" role="button">
+                <i class="bi bi-box-arrow-in-right"></i> Iniciar Sessão
+            </a>
+        </div>
+    </div>
+
+    <!-- Lista de filmes recentes -->
+    <div class="mt-5" th:if="${films != null and !films.isEmpty()}">
+        <h2>Filmes Recentes</h2>
+        <div class="row">
+            <div class="col-md-3 mb-4" th:each="film : ${films}">
+                <div class="card h-100">
+                    <img th:src="${film.posterPath != null ? film.posterPath : '/images/no-poster.jpg'}"
+                         class="card-img-top"
+                         th:alt="${film.title}">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${film.title}"></h5>
+                        <p class="card-text text-muted">
+                            <small th:text="${film.releaseYear}"></small>
+                        </p>
+                        <a th:href="@{/film/{id}(id=${film.id})}" class="btn btn-sm btn-primary">
+                            Ver Detalhes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

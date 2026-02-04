@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head}"></head>
+<body>
+<nav th:replace="~{fragments/header :: header}"></nav>
+
+<main class="container my-5">
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row">
+        <!-- Poster e informações básicas -->
+        <div class="col-md-4">
+            <img th:src="${film.posterPath != null ? film.posterPath : '/images/no-poster.jpg'}"
+                 class="img-fluid poster-img shadow"
+                 th:alt="${film.title}">
+
+            <div class="card mt-3">
+                <div class="card-body text-center">
+                    <h5>Pontuação Média</h5>
+                    <h2 class="text-primary">
+                        <span th:text="${#numbers.formatDecimal(averageScore, 1, 1)}"></span>/10
+                    </h2>
+                    <div class="text-warning">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-half"></i>
+                        <i class="bi bi-star"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detalhes do filme -->
+        <div class="col-md-8">
+            <h1 th:text="${film.title}"></h1>
+            <p class="text-muted">
+                <i class="bi bi-calendar"></i> <span th:text="${film.releaseYear}"></span> |
+                <i class="bi bi-clock"></i> <span th:text="${film.duration}"></span> min
+            </p>
+
+            <h4>Sinopse</h4>
+            <p th:text="${film.synopsis}"></p>
+
+            <h4>Equipa</h4>
+            <p>
+                <strong>Diretor:</strong>
+                <span th:text="${film.director != null ? film.director.name : 'N/A'}"></span>
+            </p>
+
+            <p th:if="${film.actors != null and !film.actors.isEmpty()}">
+                <strong>Atores:</strong>
+                <span th:each="actor, iterStat : ${film.actors}">
+                        <span th:text="${actor.name}"></span><span th:if="${!iterStat.last}">, </span>
+                    </span>
+            </p>
+
+            <!-- Formulário de pontuação -->
+            <div sec:authorize="isAuthenticated()" th:if="${!hasScored}" class="card mt-4">
+                <div class="card-body">
+                    <h5>Pontuar este Filme</h5>
+                    <form th:action="@{/film/{id}/score(id=${film.id})}" method="post">
+                        <div class="mb-3">
+                            <label for="score" class="form-label">Sua pontuação (1-10)</label>
+                            <input type="number" class="form-control" id="score" name="score" min="1" max="10" required>
+                        </div>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-star"></i> Pontuar
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Mensagem se já pontuou -->
+            <div sec:authorize="isAuthenticated()" th:if="${hasScored}" class="alert alert-info mt-4">
+                <i class="bi bi-check-circle"></i> Você já pontuou este filme!
+            </div>
+
+            <!-- Formulário de review (será implementado via API REST) -->
+            <div sec:authorize="isAuthenticated()" th:if="${!hasReviewed}" class="card mt-4">
+                <div class="card-body">
+                    <h5>Escrever Crítica</h5>
+                    <form id="reviewForm">
+                        <input type="hidden" id="filmId" th:value="${film.id}">
+                        <input type="hidden" id="userId" th:value="${userId}">
+
+                        <div class="mb-3">
+                            <label for="reviewTitle" class="form-label">Título</label>
+                            <input type="text" class="form-control" id="reviewTitle" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="reviewContent" class="form-label">Crítica</label>
+                            <textarea class="form-control" id="reviewContent" rows="4" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-pencil"></i> Publicar Crítica
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Reviews existentes -->
+            <div class="mt-5" th:if="${reviews != null and !reviews.isEmpty()}">
+                <h4>Críticas</h4>
+                <div class="card mb-3" th:each="review : ${reviews}">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${review.title}"></h5>
+                        <p class="card-text" th:text="${review.content}"></p>
+                        <p class="text-muted">
+                            <small>
+                                Por <strong th:text="${review.user.username}"></strong>
+                                em <span th:text="${#temporals.format(review.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                            </small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script>
+    // Script para enviar review via API REST (será implementado depois)
+    document.getElementById('reviewForm')?.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const filmId = document.getElementById('filmId').value;
+        const userId = document.getElementById('userId').value;
+        const title = document.getElementById('reviewTitle').value;
+        const content = document.getElementById('reviewContent').value;
+
+        // TODO: Implementar chamada à API REST
+        alert('Funcionalidade de review via API será implementada!');
+    });
+</script>
+</body>
+</html>
